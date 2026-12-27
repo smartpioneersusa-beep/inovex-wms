@@ -34,7 +34,7 @@
   <p id="sub">Secure portal – authorised users only</p>
   <div id="choose">
     <a class="btn" id="staff" href="#">INOVEX staff (@inovex-group.com)</a>
-    <a class="btn ghost" id="guest" href="#">Invited user – e-mail &amp; password</a>
+    <a class="btn ghost" id="guest" href="#">INOVEX Hub, or e-mail &amp; password</a>
   </div>
   <div id="wait" hidden><div class="spin"></div><div id="msg">Opening…</div></div>
   <p class="small"><span id="rem">Choose how you sign in.</span><a href="#" id="chg" hidden></a> · <a href="#" id="lang">العربية</a></p>
@@ -44,11 +44,14 @@
 (function () {
   var C = window.WMS_CONFIG, q = new URLSearchParams(location.search), $ = function (i) { return document.getElementById(i); };
   var get = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
-  var AR = { t: 'نظام المستودعات والمخزون', sub: 'بوابة آمنة – للمستخدمين المصرّح لهم فقط', staff: 'موظفو إنوفكس (@inovex-group.com)', guest: 'مستخدم مدعو – البريد وكلمة المرور', msg: 'جارٍ الفتح…', rem: 'اختر طريقة الدخول.', chg: '', lang: 'English' };
+  var AR = { t: 'نظام المستودعات والمخزون', sub: 'بوابة آمنة – للمستخدمين المصرّح لهم فقط', staff: 'موظفو إنوفكس (@inovex-group.com)', guest: 'بوابة إينوفكس، أو البريد وكلمة المرور', msg: 'جارٍ الفتح…', rem: 'اختر طريقة الدخول.', chg: '', lang: 'English' };
   var EN = {}; Object.keys(AR).forEach(function (k) { EN[k] = $(k).textContent; });
   function lang(l) { var T = l === 'ar' ? AR : EN; document.documentElement.lang = l; document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr'; Object.keys(T).forEach(function (k) { $(k).textContent = T[k]; }); set('wms-lang', l); }
   lang(get('wms-lang') || (/^ar/i.test(navigator.language) ? 'ar' : 'en'));
   $('lang').onclick = function (e) { e.preventDefault(); lang(document.documentElement.lang === 'ar' ? 'en' : 'ar'); };
+  /* opened from the INOVEX Hub: hand its one-time ticket on to the portal at once */
+  var tk = /[?&]hubticket=([\w-]{20,200})(?:&|$)/.exec(location.search);
+  if (tk && C.appUrl) { $('choose').hidden = true; $('wait').hidden = false; location.replace(C.appUrl + '?hubticket=' + tk[1]); return; }
   function go(mode) { set('wms-mode', mode); $('choose').hidden = true; $('wait').hidden = false; location.replace(mode === 'staff' ? C.staffUrl + '?via=staff' : C.appUrl); }
   $('staff').onclick = function (e) { e.preventDefault(); go('staff'); };
   $('guest').onclick = function (e) { e.preventDefault(); go('guest'); };
